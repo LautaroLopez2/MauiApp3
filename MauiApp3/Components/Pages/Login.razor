@@ -1,0 +1,65 @@
+﻿@page "/"
+@page "/login"
+
+@inject MauiApp3.Services.DataService DataService
+@inject NavigationManager Navigation
+
+@using System.Threading.Tasks
+
+<div class="container mt-5" style="max-width:400px;">
+    <div class="card shadow-lg">
+        <div class="card-body">
+            <h3 class="text-center mb-4">Iniciar Sesión</h3>
+
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <div class="alert alert-danger">@ErrorMessage</div>
+            }
+
+            <EditForm Model="@loginModel" OnValidSubmit="@HandleLogin">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label class="form-label">Usuario</label>
+                    <InputText @bind-Value="loginModel.Username" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <InputText @bind-Value="loginModel.Password" type="password" class="form-control" />
+                </div>
+
+                <button class="btn btn-primary w-100 mb-2">Ingresar</button>
+
+                <!-- 🔹 Botón de registro (no hace nada aún) -->
+                <button type="button" class="btn btn-outline-secondary w-100">Registrarse</button>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginModel loginModel = new();
+    private string? ErrorMessage;
+
+    private async Task HandleLogin()
+    {
+        bool isValid = await DataService.ValidateUserAsync(loginModel.Username, loginModel.Password);
+
+        if (isValid)
+        {
+            Navigation.NavigateTo("/home"); // 👈 te llevará al menú principal (lo haremos después)
+        }
+        else
+        {
+            ErrorMessage = "Usuario o contraseña incorrectos.";
+        }
+    }
+
+    public class LoginModel
+    {
+        public string Username { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

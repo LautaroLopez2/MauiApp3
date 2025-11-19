@@ -1,0 +1,44 @@
+﻿@page "/books"
+@using MauiApp3.Models
+@inject MauiApp3.Services.DataService DataService
+@inject NavigationManager Navigation
+
+<h2 class="mb-4 text-center">📚 Lista de Libros</h2>
+
+@if (books == null)
+{
+    <p class="text-center mt-5">Cargando libros...</p>
+}
+else
+{
+    <div class="container">
+        <div class="row">
+            @foreach (var book in books)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm" style="cursor:pointer"
+                         @onclick="@(() => Navigation.NavigateTo($"/bookdetail/{book.Id}"))">
+                        <img src="@book.Imagen"
+                             class="card-img-top"
+                             alt="@book.Title"
+                             style="height:200px; object-fit:cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">@book.Title</h5>
+                            <p class="card-text text-muted">@book.Author</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private List<Book>? books;
+
+    // 👇 Cargamos los libros de forma asíncrona
+    protected override async Task OnInitializedAsync()
+    {
+        books = await DataService.GetBooksAsync();
+    }
+}

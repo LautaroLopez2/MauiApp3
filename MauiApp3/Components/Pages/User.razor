@@ -1,0 +1,62 @@
+﻿@page "/users"
+@inject MauiApp3.Services.DataService DataService
+
+<h3 class="mt-4 text-center">👤 Usuarios</h3>
+
+<div class="container mt-3">
+    <button class="btn btn-success mb-3" @onclick="AddUser">➕ Agregar Usuario</button>
+
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in users)
+            {
+                <tr>
+                    <td>@u.Id</td>
+                    <td><img src="@u.ImagePath" width="50" height="50" style="border-radius:50%;" /></td>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" @onclick="() => DeleteUser(u.Id)">🗑</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private List<MauiApp3.Models.User> users = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        users = await DataService.GetUsersAsync();
+    }
+
+    private async Task AddUser()
+    {
+        var newUser = new MauiApp3.Models.User
+        {
+            FullName = "Nuevo Usuario",
+            Username = $"user{users.Count + 1}",
+            Email = $"user{users.Count + 1}@mail.com",
+            ImagePath = "images/user1.jpg"
+        };
+        await DataService.AddUserAsync(newUser);
+        users = await DataService.GetUsersAsync();
+    }
+
+    private async Task DeleteUser(int id)
+    {
+        await DataService.DeleteUserAsync(id);
+        users = await DataService.GetUsersAsync();
+    }
+}

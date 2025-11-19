@@ -1,0 +1,45 @@
+﻿@page "/bookdetail/{id:int}"
+@using MauiApp3.Models
+@inject MauiApp3.Services.DataService DataService
+@inject NavigationManager Navigation
+
+@code {
+    [Parameter] public int id { get; set; }
+    private Book? selectedBook;
+
+    // 👇 Este método ahora es asíncrono
+    protected override async Task OnInitializedAsync()
+    {
+        selectedBook = await DataService.GetBookAsync(id);
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/books");
+    }
+}
+
+@if (selectedBook == null)
+{
+    <div class="text-center mt-5">
+        <h4>❌ Libro no encontrado</h4>
+        <button class="btn btn-secondary mt-3" @onclick="GoBack">Volver</button>
+    </div>
+}
+else
+{
+    <div class="container mt-4">
+        <div class="card shadow-sm p-4">
+            <h2>@selectedBook.Title</h2>
+            <h5 class="text-muted">por @selectedBook.Author</h5>
+
+            <img src="@selectedBook.Imagen" alt="@selectedBook.Title"
+                 class="img-fluid rounded mt-3 mb-3"
+                 style="max-height: 300px; object-fit: cover;" />
+
+            <p>@selectedBook.Description</p>
+
+            <button class="btn btn-primary mt-3" @onclick="GoBack">⬅️ Volver</button>
+        </div>
+    </div>
+}

@@ -1,0 +1,22 @@
+﻿@page "/home"
+@inject NavigationManager Navigation
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">📚 Menú Principal</h2>
+
+    <div class="row text-center">
+        <div class="col-6 mb-3">
+            <div class="card shadow-sm p-3" style="cursor:pointer" @onclick="@(() => Navigation.NavigateTo("/users"))">
+                <h5>👤 Usuarios</h5>
+                <p>Administrar lista de usuarios</p>
+            </div>
+        </div>
+
+        <div class="col-6 mb-3">
+            <div class="card shadow-sm p-3" style="cursor:pointer" @onclick="@(() => Navigation.NavigateTo("/books"))">
+                <h5>📖 Libros</h5>
+                <p>Ver y editar libros</p>
+            </div>
+        </div>
+    </div>
+</div>
